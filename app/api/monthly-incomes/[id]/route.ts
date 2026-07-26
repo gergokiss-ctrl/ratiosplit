@@ -3,12 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { parseMoneyToMinor } from "@/lib/money";
 
 function parseVirtualId(id: string) {
-  if (!id.startsWith("virtual:")) return null;
-  const parts = id.split(":");
-  if (parts.length < 4) return null;
-  const monthKey = `${parts[1]}:${parts[2]}`;
-  const incomeSourceId = parts.slice(3).join(":");
+  const prefix = "virtual:";
+  if (!id.startsWith(prefix)) return null;
+
+  const value = id.slice(prefix.length);
+  const separatorIndex = value.indexOf(":");
+  if (separatorIndex < 0) return null;
+
+  const monthKey = value.slice(0, separatorIndex);
+  const incomeSourceId = value.slice(separatorIndex + 1);
   if (!/^\d{4}-\d{2}$/.test(monthKey) || !incomeSourceId) return null;
+
   return { monthKey, incomeSourceId };
 }
 
