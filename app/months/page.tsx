@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -230,8 +230,8 @@ export default function MonthsOverviewPage() {
   return (
     <main className="shell">
       <header className="header">
-        <div className="logo"><div className="logo-mark"/><div><h1 className="h-title">Monthly overview</h1><p className="h-sub">Historical income, expense and month status summary</p></div></div>
-        <div className="action-row"><a className="btn secondary" href="/">Back to RatioSplit</a><button className="btn secondary" onClick={load}>Refresh</button></div>
+        <div className="logo"><div><h1 className="h-title">Monthly overview</h1></div></div>
+        <div className="action-row"><a className="btn secondary" href="/">Back</a><button className="btn secondary" onClick={load}>Refresh</button></div>
       </header>
       {message && <div className="notice" style={{ marginTop: 14 }}>{message}</div>}
       <section className="card" style={{ marginTop: 16 }}>
@@ -276,3 +276,4 @@ export default function MonthsOverviewPage() {
     </main>
   );
 }
+

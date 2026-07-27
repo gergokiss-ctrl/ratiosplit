@@ -1,4 +1,4 @@
-
+﻿
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -206,14 +206,14 @@ export default function CategoriesPage() {
     <main className="shell">
       <header className="header">
         <div className="logo">
-          <div className="logo-mark" />
+          
           <div>
             <h1 className="h-title">Categories</h1>
-            <p className="h-sub">Manage RatioSplit expense categories</p>
+            
           </div>
         </div>
         <div className="action-row">
-          <a className="btn secondary" href="/">Back to RatioSplit</a>
+          <a className="btn secondary" href="/">Back</a>
           <button className="btn secondary" onClick={loadCategories}>Refresh</button>
         </div>
       </header>
@@ -389,3 +389,4 @@ export default function CategoriesPage() {
     </main>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -67,14 +67,14 @@ export default function BackupDashboardPage() {
     <main className="shell">
       <header className="header">
         <div className="logo">
-          <div className="logo-mark" />
+          
           <div>
             <h1 className="h-title">Backup dashboard</h1>
-            <p className="h-sub">Automatic DB backup status and recent local backup files</p>
+            
           </div>
         </div>
         <div className="action-row">
-          <a className="btn secondary" href="/">Back to RatioSplit</a>
+          <a className="btn secondary" href="/">Back</a>
           <a className="btn secondary" href="/restore">Restore instructions</a>
           <button className="btn secondary" onClick={load}>Refresh</button>
         </div>
@@ -138,3 +138,4 @@ export default function BackupDashboardPage() {
     </main>
   );
 }
+
