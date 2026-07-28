@@ -481,3 +481,46 @@ input,select,textarea{min-height:40px;padding:8px 10px}
   .app-menu-list a,.app-menu-list button{min-height:38px!important;padding:8px 10px!important;font-size:15px!important}
   .app-menu-head h2{font-size:20px!important}
 }
+
+/* Patch 65 - dashboard hierarchy and secondary page rhythm */
+.month-controls{width:100%!important;max-width:none!important;margin:0!important;grid-template-columns:38px minmax(220px,1fr) 38px auto auto 40px!important}
+.month-controls input[type="month"]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:40px!important;padding-top:0!important;padding-bottom:0!important}
+.month-controls input[type="month"]::-webkit-date-and-time-value{display:flex!important;align-items:center!important;justify-content:center!important;height:38px!important;line-height:38px!important}
+
+.main-layout{margin-top:10px!important}
+.summary-section{border-top:5px solid var(--orange)!important}
+.summary-section.settled{border-top-color:var(--green)!important}
+.summary-settled-note{margin-top:9px}
+
+.section-head-main{display:block;flex:1;min-width:0;border:0;background:transparent;padding:0;text-align:left;color:inherit;cursor:pointer}
+.section-head-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.icon-action{width:34px;height:34px;min-width:34px;border:0;border-radius:7px;background:transparent;color:var(--blue-700);font-size:22px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.icon-action:hover{background:#eef6ff}
+.icon-action:disabled{opacity:.45;cursor:not-allowed}
+
+/* Secondary pages: compact headers, gaps and button rhythm. */
+.header:has(.h-title){min-height:58px!important;padding:4px 0 7px!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.header:has(.h-title) .h-title{font-size:clamp(25px,4vw,31px)!important}
+.header:has(.h-title) .action-row .btn{height:40px!important;min-height:40px!important;padding:7px 11px!important}
+.header + .card,.header + section.card{margin-top:8px!important}
+
+@media(max-width:720px){
+ body{background:linear-gradient(180deg,var(--navy-900) 0,var(--navy-900) 126px,var(--surface) 126px,var(--surface) 100%)!important}
+ .header{min-height:116px!important}
+ .month-controls{grid-template-columns:38px minmax(0,1fr) 38px 40px!important;grid-template-rows:40px 40px!important}
+ .month-controls .settings-btn{grid-column:4!important;grid-row:1!important}
+ .month-controls .review-btn{grid-column:1/3!important;grid-row:2!important;width:100%!important}
+ .month-controls .lock-btn{grid-column:3/5!important;grid-row:2!important;width:100%!important}
+ .main-layout{margin-top:8px!important}
+ .right-column{order:-1!important}
+ .left-column{order:0!important}
+ .section-card{margin:0!important}
+ .section-head{padding:13px!important}
+ .section-body{padding:11px 13px 13px!important}
+ .header:has(.h-title){min-height:0!important;padding:4px 0 6px!important;align-items:center!important}
+ .header:has(.h-title) .action-row{gap:6px!important}
+ .header:has(.h-title) .action-row .btn{height:38px!important;min-height:38px!important;padding:6px 10px!important;font-size:14px!important}
+ .header + .card,.header + section.card{margin-top:6px!important}
+ .card{padding:13px!important}
+ .card .card{padding:11px!important}
+}
