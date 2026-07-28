@@ -524,3 +524,50 @@ input,select,textarea{min-height:40px;padding:8px 10px}
  .card{padding:13px!important}
  .card .card{padding:11px!important}
 }
+
+/* Patch 66 - Month summary order and floating add action */
+/* Match vertical and horizontal dashboard rhythm. */
+.main-layout,.left-column,.right-column,.dashboard-stack{gap:10px!important}
+.dashboard-stack{display:grid;margin-top:8px}
+
+/* Floating primary action, aligned with the right-side menu axis. */
+.floating-add-expense{position:fixed;right:max(18px,calc((100vw - 1440px)/2 + 18px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:45;width:52px;height:52px;border:0;border-radius:50%;background:var(--blue-700);color:#fff;font-size:30px;font-weight:700;line-height:1;box-shadow:0 12px 30px rgba(0,83,155,.34);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.floating-add-expense:hover{background:var(--blue-600)}
+.floating-add-expense:disabled{opacity:.45;cursor:not-allowed}
+
+/* Reliable equal mobile actions. */
+@media(max-width:720px){
+  .month-controls{grid-template-columns:38px minmax(0,1fr) 38px 40px!important;grid-template-rows:40px 40px!important;column-gap:6px!important;row-gap:6px!important}
+  .month-controls .review-btn,.month-controls .lock-btn{box-sizing:border-box!important;min-width:0!important;max-width:none!important;width:auto!important;margin:0!important;padding:0 6px!important;font-size:14px!important;line-height:1!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+  .month-controls .review-btn{grid-column:1/3!important;grid-row:2!important}
+  .month-controls .lock-btn{grid-column:3/5!important;grid-row:2!important}
+
+  /* Center month/date values vertically in WebKit controls. */
+  .month-controls input[type="month"]{height:40px!important;min-height:40px!important;padding:0 7px!important;line-height:40px!important}
+  .month-controls input[type="month"]::-webkit-date-and-time-value{height:40px!important;min-height:40px!important;display:flex!important;align-items:center!important;justify-content:center!important;line-height:40px!important;margin:0!important;padding:0!important}
+  .expense-form input[type="date"]{height:40px!important;min-height:40px!important;padding-top:0!important;padding-bottom:0!important;line-height:40px!important}
+  .expense-form input[type="date"]::-webkit-date-and-time-value{height:40px!important;display:flex!important;align-items:center!important;line-height:40px!important}
+
+  /* Equal gap between dashboard cards and page sides. */
+  .main-layout,.left-column,.right-column,.dashboard-stack{gap:10px!important}
+  .main-layout{margin-top:10px!important}
+  .floating-add-expense{right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:50px;height:50px;font-size:28px}
+}
+
+/* Compact secondary pages and remove the large gap before first content. */
+.shell:has(> .header .h-title){padding-top:calc(8px + env(safe-area-inset-top,0px))!important}
+.shell:has(> .header .h-title)>.header{min-height:0!important;height:auto!important;padding:4px 0 6px!important;margin:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+.shell:has(> .header .h-title)>.header+.card,
+.shell:has(> .header .h-title)>.header+section,
+.shell:has(> .header .h-title)>.header+.dashboard-stack{margin-top:8px!important}
+.shell:has(> .header .h-title) .btn{min-height:40px!important;height:40px!important;padding:6px 11px!important}
+
+@media(max-width:720px){
+  .shell:has(> .header .h-title)>.header{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;padding:2px 0 5px!important}
+  .shell:has(> .header .h-title)>.header .h-title{font-size:25px!important;line-height:1.05!important}
+  .shell:has(> .header .h-title)>.header .action-row{gap:6px!important}
+  .shell:has(> .header .h-title)>.header .btn{height:38px!important;min-height:38px!important;padding:5px 9px!important;font-size:14px!important}
+  .shell:has(> .header .h-title)>.header+.card,
+  .shell:has(> .header .h-title)>.header+section,
+  .shell:has(> .header .h-title)>.header+.dashboard-stack{margin-top:6px!important}
+}
