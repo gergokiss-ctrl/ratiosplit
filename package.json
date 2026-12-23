@@ -14,7 +14,7 @@
   "dependencies": {
     "@prisma/client": "6.9.0",
     "bcryptjs": "2.4.3",
-    "next": "15.3.3",
+    "next": "15.5.31",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "zod": "3.25.56"
