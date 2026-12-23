@@ -8,6 +8,7 @@ type BackupPayload = {
   months?: AnyRecord[];
   monthlyIncomes?: AnyRecord[];
   expenses?: AnyRecord[];
+  ratios?: Record<string, { person1RatioBps: number; person2RatioBps: number }>;
 };
 type MonthOverview = {
   key: string;
@@ -117,14 +118,25 @@ export default function MonthsOverviewPage() {
       if (!response.ok) throw new Error("Could not load monthly data.");
       const raw = await response.json();
       const source = raw?.data ?? raw?.backup?.data ?? raw?.backup ?? raw;
+      // Income and ratio come from the same endpoints as the main page.
+      const keys = [...new Set<string>([...(source?.months ?? []), ...(source?.expenses ?? [])]
+        .map((item: AnyRecord) => explicitMonthKey(item))
+        .filter((key): key is string => key !== null))];
+      const getJson = async (url: string) => {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("Could not load monthly data.");
+        return res.json();
+      };
+      const details = await Promise.all(keys.map(async (key) => {
+        const [income, result] = await Promise.all([getJson(`/api/incomes/${key}`), getJson(`/api/settlement/${key}`)]);
+        return { key, rows: (income.monthlyIncomes ?? []) as AnyRecord[], ratio: result.effectiveRatio };
+      }));
+
       setPayload({
         people: Array.isArray(source?.people) ? source.people : [],
         months: Array.isArray(source?.months) ? source.months : [],
-        monthlyIncomes: Array.isArray(source?.monthlyIncomes)
-          ? source.monthlyIncomes
-          : Array.isArray(source?.incomes)
-            ? source.incomes
-            : [],
+        monthlyIncomes: details.flatMap((detail) => detail.rows),
+        ratios: Object.fromEntries(details.map((detail) => [detail.key, detail.ratio])),
         expenses: Array.isArray(source?.expenses) ? source.expenses : [],
       });
     } catch (error: any) {
@@ -185,8 +197,9 @@ export default function MonthsOverviewPage() {
       const excludedExpenses = activeExpenses
         .filter((expense) => expense.splitType === "EXCLUDED")
         .reduce((sum, expense) => sum + minorAmount(expense), 0);
-      const ratioText = personIncomes.length
-        ? personIncomes.map((person) => `${person.name} ${incomeTotal > 0 ? ((person.amount / incomeTotal) * 100).toFixed(1) : "0.0"}%`).join(" / ")
+      const ratio = payload.ratios?.[key];
+      const ratioText = ratio
+        ? people.slice(0, 2).map((person, index) => `${person.name} ${((index === 0 ? ratio.person1RatioBps : ratio.person2RatioBps) / 100).toFixed(1)}%`).join(" / ")
         : "No income data";
       const status = monthStatus(month);
       return {
