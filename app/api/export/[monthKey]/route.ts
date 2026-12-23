@@ -1,4 +1,5 @@
 ﻿import { prisma } from "@/lib/prisma";
+import { getEffectiveIncomes } from "@/lib/incomes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -72,14 +73,14 @@ export async function GET(_req: Request, ctx: { params: Promise<{ monthKey: stri
     prisma.person.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" }, take: 2 }),
     prisma.month.findUnique({ where: { monthKey } }),
     prisma.expense.findMany({ where: { monthKey, deletedAt: null }, include: { paidByPerson: true, category: true, customSplits: true }, orderBy: [{ date: "asc" }, { createdAt: "asc" }] }),
-    prisma.monthlyIncome.findMany({ where: { monthKey }, include: { person: true, incomeSource: true } }),
+    getEffectiveIncomes(monthKey),
   ]);
 
   if (people.length < 2) return Response.json({ error: "Two active people are required for export." }, { status: 400 });
 
   const incomeRatio = calculateIncomeRatios(people, monthlyIncomes);
-  const person1RatioBps = month?.ratioMode === "AUTO_FROM_INCOME" && incomeRatio ? incomeRatio.person1RatioBps : (month?.person1RatioBps ?? 5000);
-  const person2RatioBps = month?.ratioMode === "AUTO_FROM_INCOME" && incomeRatio ? incomeRatio.person2RatioBps : (month?.person2RatioBps ?? 5000);
+  const person1RatioBps = (month?.ratioMode ?? "AUTO_FROM_INCOME") === "AUTO_FROM_INCOME" && incomeRatio ? incomeRatio.person1RatioBps : (month?.person1RatioBps ?? 5000);
+  const person2RatioBps = (month?.ratioMode ?? "AUTO_FROM_INCOME") === "AUTO_FROM_INCOME" && incomeRatio ? incomeRatio.person2RatioBps : (month?.person2RatioBps ?? 5000);
   const ratios = { person1RatioBps, person2RatioBps };
 
   const paid: Record<string, number> = { [people[0].id]: 0, [people[1].id]: 0 };

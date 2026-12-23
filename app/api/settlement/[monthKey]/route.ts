@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveIncomes } from "@/lib/incomes";
 import { calculateSettlement } from "@/lib/settlement";
 
 function calculateIncomeRatios(people: any[], monthlyIncomes: any[]) {
@@ -24,11 +25,11 @@ export async function GET(_req: Request, ctx: { params: Promise<{ monthKey: stri
 
   const [expenses, monthlyIncomes] = await Promise.all([
     prisma.expense.findMany({ where: { monthKey, deletedAt: null }, include: { customSplits: true } }),
-    prisma.monthlyIncome.findMany({ where: { monthKey } }),
+    getEffectiveIncomes(monthKey),
   ]);
 
   const incomeRatio = calculateIncomeRatios(people, monthlyIncomes);
-  const shouldUseIncome = month?.ratioMode === "AUTO_FROM_INCOME" && incomeRatio !== null;
+  const shouldUseIncome = (month?.ratioMode ?? "AUTO_FROM_INCOME") === "AUTO_FROM_INCOME" && incomeRatio !== null;
   const person1RatioBps = shouldUseIncome ? incomeRatio!.person1RatioBps : (month?.person1RatioBps ?? 5000);
   const person2RatioBps = shouldUseIncome ? incomeRatio!.person2RatioBps : (month?.person2RatioBps ?? 5000);
 

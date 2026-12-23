@@ -33,6 +33,11 @@ export async function POST(req: Request) {
     const defaultAmountHufMinor = body.defaultAmount === "" || body.defaultAmount === null || body.defaultAmount === undefined
       ? null
       : parseMoneyToMinor(body.defaultAmount);
+    if (isOneTime && body.monthKey) {
+      const month = await prisma.month.findUnique({ where: { monthKey: String(body.monthKey) } });
+      if (month?.status === "LOCKED") return NextResponse.json({ error: "This month is locked. Unlock it before adding income." }, { status: 423 });
+    }
+
     const count = await prisma.incomeSource.count({ where: { personId } });
 
     const result = await prisma.$transaction(async (tx) => {

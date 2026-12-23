@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { MonthStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveIncomes, materializeIncomes } from "@/lib/incomes";
 import { parsePercentToBps } from "@/lib/money";
 
 function isStatusOrSettlementOnly(body: any) {
@@ -9,20 +10,10 @@ function isStatusOrSettlementOnly(body: any) {
 }
 
 async function validateMonthCanBeLocked(monthKey: string) {
-  const people = await prisma.person.findMany({ where: { isActive: true }, orderBy: { displayOrder: "asc" }, take: 2 });
-  const enabledSources = await prisma.incomeSource.findMany({
-    where: { isEnabled: true, personId: { in: people.map((person) => person.id) } },
-    include: { person: true },
-    orderBy: [{ personId: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
-  });
-
-  const missing: string[] = [];
-  for (const source of enabledSources) {
-    const row = await prisma.monthlyIncome.findUnique({ where: { monthKey_incomeSourceId: { monthKey, incomeSourceId: source.id } } });
-    // Only included monthly income rows are mandatory. Disabled/excluded rows can stay empty.
-    if (!row || row.isIncluded === false) continue;
-    if (row.amountHufMinor === null || row.amountHufMinor === undefined) missing.push(`${source.person.name}: ${source.name}`);
-  }
+  const rows = await getEffectiveIncomes(monthKey);
+  const missing = rows
+    .filter((row) => row.isIncluded && row.amountHufMinor === null)
+    .map((row) => `${row.person.name}: ${row.incomeSource.name}`);
   if (missing.length > 0) return `Cannot lock this month. Missing income values: ${missing.join(", ")}.`;
   return null;
 }
@@ -79,6 +70,9 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ monthKey: str
       data.person2RatioBps = 10_000 - person1RatioBps;
     }
     if (body.ratioMode === "AUTO_FROM_INCOME" || body.ratioMode === "MANUAL") data.ratioMode = body.ratioMode;
+
+    // Snapshot default incomes before the month gets frozen.
+    if (data.status === "LOCKED" || data.settledAt) await materializeIncomes(monthKey);
 
     const month = await prisma.month.update({ where: { monthKey }, data });
     return NextResponse.json(month);

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getEffectiveIncomes } from "@/lib/incomes";
 
 function calculateIncomeSummary(people: any[], monthlyIncomes: any[]) {
   const totalsByPerson: Record<string, number> = {};
@@ -24,32 +25,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ monthKey: stri
     orderBy: [{ personId: "asc" }, { sortOrder: "asc" }, { createdAt: "asc" }],
   });
 
-  // GET must stay read-only. Existing monthly rows are returned from the database;
-  // enabled recurring sources without a row are represented as virtual rows.
-  const existingRows = await prisma.monthlyIncome.findMany({
-    where: { monthKey },
-    include: { incomeSource: true, person: true },
-    orderBy: [{ personId: "asc" }, { createdAt: "asc" }],
-  });
-
-  const existingBySource = new Map(existingRows.map((row) => [row.incomeSourceId, row]));
-  const virtualRows = sources
-    .filter((source) => source.isEnabled && !existingBySource.has(source.id))
-    .map((source) => ({
-      id: `virtual:${monthKey}:${source.id}`,
-      monthKey,
-      personId: source.personId,
-      incomeSourceId: source.id,
-      amountHufMinor: source.defaultAmountHufMinor ?? 0,
-      isIncluded: true,
-      createdAt: source.createdAt,
-      updatedAt: source.createdAt,
-      person: source.person,
-      incomeSource: source,
-      isVirtual: true,
-    }));
-
-  const monthlyIncomes = [...existingRows, ...virtualRows].sort((a, b) => {
+  // GET stays read-only: missing recurring rows are virtual.
+  const rows = await getEffectiveIncomes(monthKey);
+  const monthlyIncomes = rows.map((row) => ("isVirtual" in row ? { ...row, amountHufMinor: row.amountHufMinor ?? 0 } : row)).sort((a, b) => {
     const personCompare = a.personId.localeCompare(b.personId);
     if (personCompare !== 0) return personCompare;
     const aOrder = a.incomeSource?.sortOrder ?? 0;
