@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "test": "tsx --test tests/settlement.test.ts",
     "start": "next start",
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",

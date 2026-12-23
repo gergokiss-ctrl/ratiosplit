@@ -1,4 +1,5 @@
 ﻿import { prisma } from "@/lib/prisma";
+import { calculateIncomeRatios } from "@/lib/ratios";
 import { getEffectiveIncomes } from "@/lib/incomes";
 
 export const runtime = "nodejs";
@@ -28,18 +29,6 @@ function budapestStamp() {
   const parts = new Intl.DateTimeFormat("hu-HU", { timeZone: "Europe/Budapest", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).formatToParts(new Date());
   const map = Object.fromEntries(parts.map((part) => [part.type, part.value]));
   return `${map.year}${map.month}${map.day}-${map.hour}${map.minute}${map.second}`;
-}
-
-function calculateIncomeRatios(people: Person[], monthlyIncomes: any[]) {
-  const totalsByPerson: Record<string, number> = {};
-  for (const person of people) totalsByPerson[person.id] = 0;
-  for (const row of monthlyIncomes) {
-    if (row.isIncluded) totalsByPerson[row.personId] = (totalsByPerson[row.personId] ?? 0) + (row.amountHufMinor ?? 0);
-  }
-  const total = Object.values(totalsByPerson).reduce((a, b) => a + b, 0);
-  if (people.length < 2 || total <= 0) return null;
-  const p1 = Math.round(((totalsByPerson[people[0].id] ?? 0) * 10000) / total);
-  return { person1RatioBps: p1, person2RatioBps: 10000 - p1, totalsByPerson, total };
 }
 
 function expenseShares(expense: any, people: Person[], ratios: { person1RatioBps: number; person2RatioBps: number }) {
