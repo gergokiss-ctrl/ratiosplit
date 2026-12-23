@@ -12,17 +12,17 @@ const expense = (amountHufMinor: number, splitType: SettlementExpense["splitType
 const settle = (...expenses: SettlementExpense[]) =>
   calculateSettlement({ person1Id: "a", person2Id: "b", person1RatioBps: 6000, person2RatioBps: 4000, expenses });
 
-test("arany a jovedelmekbol, a kihagyott tetel nem szamit", () => {
+test("ratio follows incomes, excluded rows are ignored", () => {
   const r = calculateIncomeRatios(people, [income("a", 600), income("b", 400), income("b", 999, false)]);
   assert.equal(r?.person1RatioBps, 6000);
   assert.equal(r?.person2RatioBps, 4000);
 });
 
-test("jovedelem nelkul nincs arany", () => {
+test("no ratio without income", () => {
   assert.equal(calculateIncomeRatios(people, [income("a", null)]), null);
 });
 
-test("minden felosztasi mod", () => {
+test("every split type", () => {
   const cases: [SettlementExpense["splitType"], number, number | undefined][] = [
     ["MONTHLY_RATIO", 400, undefined], ["EQUAL", 500, undefined], ["PERSON_1_ONLY", 0, undefined],
     ["PERSON_2_ONLY", 1000, undefined], ["CUSTOM_PERCENT", 750, 2500], ["EXCLUDED", 0, undefined],
@@ -30,14 +30,14 @@ test("minden felosztasi mod", () => {
   for (const [type, owedToA, bps] of cases) assert.equal(settle(expense(1000, type, "a", bps)).balance1, owedToA, type);
 });
 
-test("az utalas iranya es osszege", () => {
+test("settlement direction and amount", () => {
   const r = settle(expense(1000, "EQUAL", "a"), expense(3000, "EQUAL", "b"));
   assert.equal(r.settlementDirection, "PERSON_1_TO_PERSON_2");
   assert.equal(r.settlementAmount, 1000);
   assert.equal(settle().settlementDirection, "NONE");
 });
 
-test("kerekitesnel nem vesz el penz", () => {
+test("rounding loses no money", () => {
   const r = settle(expense(101, "EQUAL"), expense(333, "MONTHLY_RATIO", "b"));
   assert.equal(r.owed1 + r.owed2, 434);
   assert.equal(r.balance1 + r.balance2, 0);
